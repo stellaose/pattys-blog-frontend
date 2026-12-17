@@ -2,7 +2,7 @@
 import { AppLayouts, HomeLayout } from "#components/layouts";
 import { Stories } from "#components/elements";
 
-export default function Home() {
+const Home = () => {
   return (
     <>
       <AppLayouts>
@@ -12,4 +12,6 @@ export default function Home() {
       </AppLayouts>
     </>
   );
-}
+};
+
+export default Home;

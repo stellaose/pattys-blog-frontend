@@ -46,10 +46,6 @@ export const baseQueryWithReauth =
 
     if (isTokenExpired) {
       handleLogout();
-
-      if (typeof window !== "undefined") {
-        window.location.replace("/");
-      }
     }
 
     return result;

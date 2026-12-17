@@ -11,11 +11,11 @@ export const metadata: Metadata = {
   description: "A blog for Pattys",
 };
 
-export default function RootLayout({
+const RootLayout = ({
   children,
 }: Readonly<{
   children: React.ReactNode;
-}>) {
+}>) => {
   return (
     <html lang="en">
       <body suppressHydrationWarning className="min-h-full flex flex-col">
@@ -30,4 +30,6 @@ export default function RootLayout({
       </body>
     </html>
   );
-}
+};
+
+export default RootLayout;
