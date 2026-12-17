@@ -1,12 +1,10 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 import { useEffect } from "react";
-import { useGetDataQuery, setAppKey } from "#/store";
+import { useGetDataQuery} from "#/store";
 import { useNotify } from "#components/general";
-import { useAppDispatch } from "#store/hook";
 import { endpoints } from "#model/endpoints";
 
 export const useGetLoggedInUser = (isLoggedIn: boolean) => {
-  const dispatch = useAppDispatch();
 
   const { Notify } = useNotify();
 
@@ -33,11 +31,7 @@ export const useGetLoggedInUser = (isLoggedIn: boolean) => {
       }
       return;
     }
-
-    if (data?.user) {
-      dispatch(setAppKey({ key: "user", value: data.user }));
-    }
-  }, [data, error, isError, isLoggedIn, Notify]);
+  }, [data, error, isError, isLoggedIn]);
 
   return { refetch, isLoading, data: data?.user };
 };

@@ -20,10 +20,6 @@ Open [https://pattys-blog-backend.onrender.com](https://pattys-blog-backend.onre
 
 To test the app, use this [link](https://pattys-psi.vercel.app/)
 
-## Testing OTP
+## Verification codes
 
-Email sending is currently disabled, so no verification email will arrive. Whenever the app asks for an OTP (verifying your email after sign up, or resetting a forgotten password), enter:
-
-```
-123456
-```
+When you sign up or reset a forgotten password, a 6-digit code is emailed to you. Codes are valid for 10 minutes; if yours doesn't arrive, check your spam folder or use **Resend code**.

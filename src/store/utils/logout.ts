@@ -2,7 +2,10 @@ import { store } from "#/store";
 import { authApi, globalApi } from "#/store/api";
 import { setAllAppKeys } from "#/store/slice/app";
 
+
 export const handleLogout = () => {
+  if (!store.getState().app.isLoggedIn) return;
+
   store.dispatch(
     setAllAppKeys({
       request: undefined,
@@ -11,7 +14,7 @@ export const handleLogout = () => {
       isLoggedIn: false,
       isForgotPassword: false,
       userId: "",
-      user:undefined
+      user: undefined,
     }),
   );
 
@@ -20,9 +23,6 @@ export const handleLogout = () => {
 
   if (typeof window !== "undefined") {
     sessionStorage.clear();
-
-    if (window.location.pathname === "/dashboard") {
-      window.location.replace("/");
-    }
   }
+  window.location.replace("/auth/login");
 };

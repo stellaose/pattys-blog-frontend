@@ -9,32 +9,36 @@ export const RouteProgress = () => {
   const [progress, setProgress] = useState(0);
   const [visible, setVisible] = useState(false);
 
+  // one run per route change: grow to 90%, jump to 100%, then hide and stop.
+  // Every timer is cleared, so the bar stops re-rendering once it's hidden
   useEffect(() => {
+    let value = 20;
+    let hideTimeout: ReturnType<typeof setTimeout> | undefined;
+
     setVisible(true);
-    setProgress(20);
+    setProgress(value);
 
     const interval = setInterval(() => {
-      setProgress((prev) => {
-        if (prev >= 90) return prev;
-        return prev + Math.random() * 10;
-      });
-    }, 200);
+      value = Math.min(value + Math.random() * 10, 90);
 
-    return () => clearInterval(interval);
-  }, [pathname]);
+      if (value < 90) {
+        setProgress(value);
+        return;
+      }
 
-  useEffect(() => {
-    if (progress >= 90) {
+      clearInterval(interval);
       setProgress(100);
-
-      const timeout = setTimeout(() => {
+      hideTimeout = setTimeout(() => {
         setVisible(false);
         setProgress(0);
       }, 300);
+    }, 200);
 
-      return () => clearTimeout(timeout);
-    }
-  }, [progress]);
+    return () => {
+      clearInterval(interval);
+      clearTimeout(hideTimeout);
+    };
+  }, [pathname]);
 
   if (!visible) return null;
 

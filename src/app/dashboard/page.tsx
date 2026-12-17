@@ -1,23 +1,23 @@
 "use client";
 import { AppLayouts, FeedLayout } from "#components/layouts";
 import { Feed } from "#components/elements";
-import { useAuthGuard } from "#/hooks";
-import { useAppSelector } from "#store/hook";
+import { useGetLoggedInUser } from "#/hooks";
+import { Loader } from "#/components/general";
 
-export default function Dashboard() {
-  const user = useAppSelector((state) => state.app.user);
+const Dashboard = () => {
+  const { data, isLoading } = useGetLoggedInUser(true);
 
-  const { isAllowed } = useAuthGuard();
-
-  if (!isAllowed) return null;
-
+  // if (!isAllowed) return null;
+  if (isLoading) return <Loader />;
   return (
     <>
       <AppLayouts>
-        <FeedLayout user={user}>
+        <FeedLayout user={data}>
           <Feed />
         </FeedLayout>
       </AppLayouts>
     </>
   );
-}
+};
+
+export default Dashboard;

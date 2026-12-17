@@ -46,7 +46,7 @@ export const Hero: React.FC<{ isLoggedIn: boolean }> = ({ isLoggedIn }) => {
               Start reading <GoArrowRight size={16} />
             </span>
           </Link>
-          <Link href={isLoggedIn ? "/dashboard" : "/auth/signup"}>
+          <Link href={isLoggedIn ? "/dashboard" : "/auth/login"}>
             <span className={outlineLink}>
               {isLoggedIn ? "Go to dashboard" : "Write a story"}
             </span>

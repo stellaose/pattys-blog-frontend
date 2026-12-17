@@ -15,9 +15,7 @@ import {
   storyTag,
 } from "#/styles/home";
 import { featuredStory, stories, storyCategories } from "#/utils/home";
-import { StoryActions, StoryAuthor } from "./StoryActions";
-import { StoryCard } from "./StoryCard";
-import { StoryCover } from "./StoryCover";
+import { StoryActions, StoryAuthor, StoryCard, StoryCover } from "./components";
 
 export const Stories = () => {
   const [category, setCategory] = useState("All");

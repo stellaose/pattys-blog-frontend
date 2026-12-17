@@ -151,7 +151,7 @@ export const useAuth = () => {
               request: undefined,
               isLoggedIn: true,
               userId: response?.data?.user?.userId,
-              user: response?.data?.user,
+              user: response?.data?.user
             }),
           );
 
