@@ -20,7 +20,7 @@ export const mockApi = (routes: Record<string, MockResponse>) => {
     .mockImplementation(
       async (input: RequestInfo | URL, init?: RequestInit) => {
         const request = new Request(input, init);
-        const path = request.url.replace(BASE_URL, "");
+        const path = request.url.replace(BASE_URL ?? "", "");
         const text = await request.clone().text();
 
         calls.push({
