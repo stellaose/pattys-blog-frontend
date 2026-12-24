@@ -9,3 +9,5 @@ export { default as AuthImg } from "./auth-img.svg";
 export { default as Discover } from "./discover.svg";
 export { default as Connect } from "./connect.svg";
 export { default as Contribute } from "./contribute.svg";
+export { default as Google } from "./google.svg";
+export { default as Facebook } from "./facebook.svg";

@@ -77,3 +77,9 @@ if (typeof window.ResizeObserver === "undefined") {
     value: ResizeObserverPolyfill,
   });
 }
+
+// jsdom has no blob URLs; the file upload field previews images through them
+if (typeof URL.createObjectURL === "undefined") {
+  URL.createObjectURL = () => "blob:mock";
+  URL.revokeObjectURL = () => {};
+}

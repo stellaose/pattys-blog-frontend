@@ -11,6 +11,7 @@ import { useNotify } from "#/components/general";
 import { endpoints } from "#/model/endpoints";
 import { useRouter } from "next/navigation";
 import { handleLogout } from "#/store/utils/logout";
+
 export const useAuth = () => {
   const dispatch = useAppDispatch();
   const state = useAppSelector((state) => state.app);
@@ -22,45 +23,42 @@ export const useAuth = () => {
 
   const [postData, postResponse] = usePostDataMutation();
 
-  const onSignup = useCallback(async () => {
-    try {
-      const response: any = await postAuth({
-        ...state,
-        url: endpoints.auth.signup,
-        request: {
-          first_name: state.request.first_name,
-          last_name: state.request.last_name,
-          user_name: state.request.user_name,
-          email: state.request.email,
-          password: state.request.password,
-          phone_number: state.request.phone_number,
-          gender: state.request.gender,
-          bio: state.request.bio,
-        },
-      });
+  const onSignup = useCallback(
+    async (payload: FormData) => {
+      try {
+        const response: any = await postAuth({
+          ...state,
+          url: endpoints.auth.signup,
+          request: payload,
+        });
 
-      if (response && "data" in response) {
-        if ("user" in response.data) {
-          Notify(response?.data?.message, true);
-          sessionStorage.setItem("email", state.request.email ?? "");
+        if (response && "data" in response) {
+          if ("user" in response.data) {
+            Notify(response?.data?.message, true);
+            sessionStorage.setItem("email", String(payload.get("email") ?? ""));
 
-          dispatch(
-            setAllAppKeys({
-              ...state,
-              request: undefined,
-              userId: response?.data?.user?.userId,
-            }),
-          );
+            dispatch(
+              setAllAppKeys({
+                ...state,
+                request: undefined,
+                userId: response?.data?.user?.userId,
+              }),
+            );
 
-          router.push("/auth/verify-otp");
+            router.push("/auth/verify-otp");
+          }
+        } else {
+          Notify(response?.error?.data?.message, false);
         }
-      } else {
-        Notify(response?.error?.data?.message, false);
+      } catch (error: any) {
+        Notify(
+          error?.message || "Something went wrong. Please try later",
+          false,
+        );
       }
-    } catch (error: any) {
-      Notify(error?.message || "Something went wrong. Please try later", false);
-    }
-  }, [Notify, state, postAuth]);
+    },
+    [Notify, state, postAuth],
+  );
 
   const onVerifyOTP = useCallback(async () => {
     const email = sessionStorage.getItem("email");
@@ -151,7 +149,7 @@ export const useAuth = () => {
               request: undefined,
               isLoggedIn: true,
               userId: response?.data?.user?.userId,
-              user: response?.data?.user
+              user: response?.data?.user,
             }),
           );
 
@@ -164,6 +162,56 @@ export const useAuth = () => {
       Notify(error?.message || "Something went wrong. Please try later", false);
     }
   }, [Notify, state, postAuth]);
+
+  // Google sign-in ends here: the backend checks what the popup returned
+  // and answers like a normal login
+  const onSocialLogin = useCallback(
+    async (url: string, request: Record<string, string>) => {
+      try {
+        const response: any = await postAuth({
+          ...state,
+          url,
+          request,
+        });
+
+        if (response && "data" in response) {
+          if ("user" in response.data) {
+            Notify(response?.data?.message, true);
+
+            sessionStorage.setItem(
+              `${process.env.NEXT_PUBLIC_TOKEN}`,
+              response?.data?.token,
+            );
+            dispatch(
+              setAllAppKeys({
+                ...state,
+                request: undefined,
+                isLoggedIn: true,
+                userId: response?.data?.user?.userId,
+                user: response?.data?.user,
+              }),
+            );
+
+            router.push("/dashboard");
+          }
+        } else {
+          Notify(response?.error?.data?.message, false);
+        }
+      } catch (error: any) {
+        Notify(
+          error?.message || "Something went wrong. Please try later",
+          false,
+        );
+      }
+    },
+    [Notify, state, postAuth],
+  );
+
+  // The code comes from Google's popup; the backend swaps it for the user
+  const onGoogleLogin = useCallback(
+    (code: string) => onSocialLogin(endpoints.auth.google, { code }),
+    [onSocialLogin],
+  );
 
   const onForgotPassword = useCallback(async () => {
     try {
@@ -308,6 +356,7 @@ export const useAuth = () => {
   return {
     onSignup,
     onLogin,
+    onGoogleLogin,
     onVerifyOTP,
     postAuthResponse,
     postResponse,

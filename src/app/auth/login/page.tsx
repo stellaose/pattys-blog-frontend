@@ -6,8 +6,6 @@ import { Form } from "antd";
 import { CustomInput } from "#components/general";
 import { SubmitButton } from "#/components/general";
 import { useAuth, useFieldRequest } from "#/hooks";
-import Line from "#assets/images/line.png";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { MdOutlineMailOutline } from "react-icons/md";
 import { GoArrowRight } from "react-icons/go";
@@ -117,27 +115,7 @@ const Login = () => {
                   disabled={isFormValid}
                 />
                 <div className="mt-[31.5px]">
-                  <div className="flex items-center justify-center w-full">
-                    <Image
-                      src={Line}
-                      alt="line"
-                      loading="eager"
-                      className="w-auto"
-                    />
-                    <p className="text-[10.5px] text-grey-100 flex-nowrap">
-                      or continue with
-                    </p>
-                    <Image
-                      src={Line}
-                      alt="line"
-                      loading="eager"
-                      className="w-auto"
-                    />
-                  </div>
-
-                  <div className="mt-[24.5px]">
-                    <PlatformLogin />
-                  </div>
+                  <PlatformLogin />
 
                   <p className="text-grey-200 mt-11 flex items-center justify-center gap-2">
                     Don&apos;t have an account{" "}

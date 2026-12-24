@@ -30,4 +30,17 @@ export type BlogParams = {
   sort?: string;
 };
 
+export type SignupFormData = {
+  first_name: string;
+  last_name: string;
+  user_name: string;
+  gender: string;
+  phone_number: string;
+  email: string;
+  password: string;
+  confirm_password: string;
+  image?: File | null;
+  bio?: string;
+};
+
 export type LikeStatus = "like" | "dislike" | "none";

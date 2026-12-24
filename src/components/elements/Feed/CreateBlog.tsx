@@ -1,7 +1,6 @@
 "use client";
-import React, { useState } from "react";
+import React from "react";
 import { Form, Modal } from "antd";
-import { GoPencil } from "react-icons/go";
 import {
   CustomInput,
   CustomTextArea,
@@ -10,8 +9,8 @@ import {
 } from "#components/general";
 import { useBlog, useFieldRequest } from "#/hooks";
 import { authLabel } from "#/styles/auth";
-import { createBlogLight, createBlogTitle } from "#/styles/feed";
-import { eyebrow, primaryLink, sectionText } from "#/styles/home";
+import {  createBlogTitle } from "#/styles/feed";
+import { eyebrow,  sectionText } from "#/styles/home";
 import { blogCategoryOptions } from "#/utils/feed";
 import {
   blogCategoryRule,
@@ -25,11 +24,10 @@ import {
 } from "#/utils/placeholder";
 
 export const CreateBlog: React.FC<{
-  title?: string;
-  variant?: "dark" | "light";
-}> = ({ title = "Create blog", variant = "dark" }) => {
-  const [open, setOpen] = useState(false);
 
+  setOpen?: React.Dispatch<React.SetStateAction<boolean>>;
+  open?: boolean;
+}> = ({ setOpen, open }) => {
   const [form] = Form.useForm();
   const values = Form.useWatch([], form);
 
@@ -44,29 +42,19 @@ export const CreateBlog: React.FC<{
     const isCreated = await onCreateBlog();
     if (isCreated) {
       form.resetFields();
-      setOpen(false);
+      setOpen?.(false);
     }
   };
 
   return (
     <>
-      <button
-        type="button"
-        className={
-          variant === "dark" ? `${primaryLink} cursor-pointer` : createBlogLight
-        }
-        onClick={() => setOpen(true)}
-      >
-        <GoPencil size={16} /> {title}
-      </button>
-
       <Modal
         open={open}
         footer={null}
         centered
         destroyOnHidden
         width={620}
-        onCancel={() => setOpen(false)}
+        onCancel={() => setOpen?.(false)}
       >
         <Form
           className="flex flex-col gap-y-4 !pt-2"

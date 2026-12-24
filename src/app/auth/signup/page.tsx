@@ -3,11 +3,14 @@
 import { AuthLayout } from "#components/layouts";
 import React, { useEffect } from "react";
 import { Form } from "antd";
-import { CustomInput, CustomTextArea, Select } from "#components/general";
-import { SubmitButton } from "#/components/general";
+import {
+  CustomFileUpload,
+  CustomInput,
+  CustomTextArea,
+  Select,
+} from "#components/general";
+import { SubmitButton, useNotify } from "#/components/general";
 import { useAuth, useFieldRequest } from "#/hooks";
-import Line from "#assets/images/line.png";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { RiUser6Line } from "react-icons/ri";
 import { IoIosAt } from "react-icons/io";
@@ -67,9 +70,31 @@ const Signup = () => {
     !values?.phone_number ||
     !values?.gender ||
     !values?.confirm_password;
+  const { Notify } = useNotify();
 
   const { onSignup, postAuthResponse } = useAuth();
 
+  const handleSubmit = () => {
+    const formData = new FormData();
+    
+    formData.append("first_name", values?.first_name ?? "");
+    formData.append("last_name", values?.last_name ?? "");
+    formData.append("user_name", values?.user_name ?? "");
+    formData.append("gender", values?.gender ?? "");
+    formData.append("phone_number", values?.phone_number ?? "");
+    formData.append("email", values?.email ?? "");
+    formData.append("password", values?.password ?? "");
+
+    if (values?.image) {
+      formData.append("image", values.image);
+    }
+
+    if (values?.bio) {
+      formData.append("bio", values.bio);
+    }
+
+    onSignup(formData);
+  };
   useEffect(() => {
     if (postAuthResponse.isSuccess) {
       form.resetFields();
@@ -87,7 +112,7 @@ const Signup = () => {
               layout="vertical"
               autoComplete="off"
               form={form}
-              onFinish={onSignup}
+              onFinish={handleSubmit}
             >
               <div className="mb-4">
                 <p className={signupFormTitle}>create account</p>
@@ -255,6 +280,14 @@ const Signup = () => {
                 </div>
               </div>
 
+              <CustomFileUpload
+                name="image"
+                label={<p className={authLabel}>Profile Photo</p>}
+                hint="PNG, JPG or JPEG"
+                allowedExtensions={["png", "jpg", "jpeg"]}
+                onError={(message) => Notify(message, false)}
+              />
+
               <CustomTextArea
                 label={<p className={authLabel}>Bio</p>}
                 placeholder={bioPlaceholder}
@@ -274,27 +307,9 @@ const Signup = () => {
                   disabled={isFormValid}
                 />
                 <div className="mt-[31.5px]">
-                  <div className="flex items-center justify-center w-full">
-                    <Image
-                      src={Line}
-                      alt="line"
-                      loading="eager"
-                      className="w-auto"
-                    />
-                    <p className="text-[10.5px] text-grey-100 flex-nowrap">
-                      or continue with
-                    </p>
-                    <Image
-                      src={Line}
-                      alt="line"
-                      loading="eager"
-                      className="w-auto"
-                    />
-                  </div>
-                  
-                  <div className="mt-[24.5px]">
-                    <PlatformLogin/>
-                  </div>
+                 
+
+                    <PlatformLogin />
 
                   <p className="text-grey-200 mt-11 flex items-center justify-center gap-2">
                     Already have an account{" "}
