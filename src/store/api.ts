@@ -77,7 +77,6 @@ export const globalApi = createApi({
         url: data.postUrl,
         method: FORM_METHODS.POST,
         body: data.request,
-       
       }),
     }),
     patchData: builder.mutation({
@@ -85,7 +84,6 @@ export const globalApi = createApi({
         url: data.patchUrl,
         method: FORM_METHODS.PATCH,
         body: data.request,
-       
       }),
     }),
     putData: builder.mutation({
@@ -93,7 +91,6 @@ export const globalApi = createApi({
         url: data.putUrl,
         method: FORM_METHODS.PUT,
         body: data.request,
-       
       }),
     }),
     deleteData: builder.mutation({

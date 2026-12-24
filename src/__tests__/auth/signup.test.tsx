@@ -1,5 +1,5 @@
 import React from "react";
-import { screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { userEvent } from "#test/utils/user";
 import Signup from "#/app/auth/signup/page";
 import { mockRouter } from "#test/mocks/navigation";
@@ -9,6 +9,10 @@ import { renderWithProviders, resetStore, store } from "#test/utils/render";
 // # The form's submit button, looked up by its visible label
 const submitButton = () =>
   screen.getByRole("button", { name: /create account/i });
+
+// & The hidden file input behind the profile photo dropzone
+const fileInput = () =>
+  document.querySelector<HTMLInputElement>('input[type="file"]')!;
 
 // % antd Select renders its options in a popup, so open it and click one
 const chooseGender = async (label: string) => {
@@ -125,6 +129,10 @@ describe("Signup page", () => {
       phone_number: "08012345678",
       gender: "female",
     });
+    // % Sent as multipart FormData, with no hand-set Content-Type, so the
+    // browser can add the boundary itself (jsdom's fetch never sets one)
+    expect(calls[0].isFormData).toBe(true);
+    expect(calls[0].headers.get("Content-Type")).toBeNull();
     expect(sessionStorage.getItem("email")).toBe("ada@example.com");
     expect(store.getState().app.userId).toBe("user-1");
   });
@@ -149,6 +157,47 @@ describe("Signup page", () => {
     ).toBeInTheDocument();
     // - A failed request must not move the user on
     expect(mockRouter.push).not.toHaveBeenCalled();
+  });
+
+  it("sends the chosen profile photo with the sign up", async () => {
+    const calls = mockApi({
+      "POST /auth/signup": {
+        body: { message: "Account created", user: { userId: "user-1" } },
+      },
+    });
+    renderWithProviders(<Signup />);
+
+    const photo = new File(["photo"], "avatar.png", { type: "image/png" });
+    await userEvent.upload(fileInput(), photo);
+
+    // = The dropzone swaps its prompt for the chosen file's name
+    expect(await screen.findByText("avatar.png")).toBeInTheDocument();
+
+    await fillForm();
+    await waitFor(() => expect(submitButton()).toBeEnabled());
+    await userEvent.click(submitButton());
+
+    await waitFor(() => expect(calls).toHaveLength(1));
+    expect(calls[0].body.image).toBeInstanceOf(File);
+    expect(calls[0].body.image.name).toBe("avatar.png");
+  });
+
+  it("rejects a profile photo that is not PNG, JPG or JPEG", async () => {
+    renderWithProviders(<Signup />);
+
+    // ! fireEvent skips the input's accept filter, as a drag-and-drop would
+    fireEvent.change(fileInput(), {
+      target: {
+        files: [new File(["doc"], "notes.pdf", { type: "application/pdf" })],
+      },
+    });
+
+    expect(
+      await screen.findByText(
+        "Invalid file format. Only PNG, JPG, JPEG files are allowed.",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("notes.pdf")).not.toBeInTheDocument();
   });
 
   it("links to the login page", async () => {

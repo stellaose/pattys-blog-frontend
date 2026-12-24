@@ -1,6 +1,7 @@
 "use client";
 
 import { Provider } from "react-redux";
+import { GoogleOAuthProvider } from "@react-oauth/google";
 import { PersistGate } from "redux-persist/integration/react";
 import { store, persistor } from "#/store";
 import { Loader } from "#components/general";
@@ -10,10 +11,14 @@ import { Loader } from "#components/general";
 // first client render alike, so hydration matches without an isClient switch
 export const Providers = ({ children }: { children: React.ReactNode }) => {
   return (
-    <Provider store={store}>
-      <PersistGate loading={<Loader />} persistor={persistor}>
-        {children}
-      </PersistGate>
-    </Provider>
+    <GoogleOAuthProvider
+      clientId={process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? ""}
+    >
+      <Provider store={store}>
+        <PersistGate loading={<Loader />} persistor={persistor}>
+          {children}
+        </PersistGate>
+      </Provider>
+    </GoogleOAuthProvider>
   );
 };

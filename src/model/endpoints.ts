@@ -2,6 +2,7 @@ export const endpoints = {
   auth: {
     signup: "/auth/signup",
     login: "/auth/login",
+    google: "/auth/google",
     forgotPassword: "/auth/forgot-password",
     verifyOtp: "/auth/verify-email",
     verifyForgotPasswordOtp: "/auth/verify-forget-password",

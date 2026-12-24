@@ -1,7 +1,8 @@
 "use client";
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { GoArrowRight } from "react-icons/go";
+
 import {
   feedAside,
   feedBody,
@@ -14,15 +15,19 @@ import {
   feedProfileName,
   feedPromo,
   feedTitle,
-} from "#/styles/feed";
+  primaryLink,
+} from "#/styles";
 import { container, eyebrow, sectionText, storyMeta } from "#/styles/home";
 import { getInitials } from "#/utils/helper";
 import { CreateBlog } from "#components/elements";
+import { CustomButton } from "../general";
 
 export const FeedLayout: React.FC<{
   children: React.ReactNode;
   user: any;
 }> = ({ children, user }) => {
+  const [open, setOpen] = useState(false);
+
   return (
     <>
       <div className={feedBody}>
@@ -40,7 +45,13 @@ export const FeedLayout: React.FC<{
               </p>
             </div>
             <div className="shrink-0">
-              <CreateBlog />
+              <CustomButton
+                title="Create blog"
+                bgVariant="secondary"
+                className="!px-6 !h-13 !text-sm"
+                onClick={() => setOpen(true)}
+              />
+              <CreateBlog setOpen={setOpen} open={open} />
             </div>
           </div>
 
@@ -88,9 +99,7 @@ export const FeedLayout: React.FC<{
                   Share your voice with the{" "}
                   <span className="text-purple-100">world.</span>
                 </p>
-                <div className="relative self-start">
-                  <CreateBlog title="Start writing" variant="light" />
-                </div>
+                
               </div>
             </aside>
           </div>

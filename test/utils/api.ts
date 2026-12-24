@@ -6,6 +6,8 @@ export type ApiCall = {
   method: string;
   path: string;
   body: any;
+  // * True when the app sent FormData (multipart) rather than JSON
+  isFormData: boolean;
   headers: Headers;
 };
 
@@ -21,12 +23,27 @@ export const mockApi = (routes: Record<string, MockResponse>) => {
       async (input: RequestInfo | URL, init?: RequestInit) => {
         const request = new Request(input, init);
         const path = request.url.replace(BASE_URL ?? "", "");
-        const text = await request.clone().text();
+
+        // & whatwg-fetch (the jsdom polyfill) cannot read a FormData body
+        // back as text, so take the FormData it was built with directly
+        const formData: FormData | undefined =
+          init?.body instanceof FormData
+            ? init.body
+            : (input as { _bodyFormData?: FormData })?._bodyFormData;
+
+        let body: any;
+        if (formData) {
+          body = Object.fromEntries(formData.entries());
+        } else {
+          const text = await request.clone().text();
+          body = text ? JSON.parse(text) : undefined;
+        }
 
         calls.push({
           method: request.method,
           path,
-          body: text ? JSON.parse(text) : undefined,
+          body,
+          isFormData: Boolean(formData),
           headers: request.headers,
         });
 

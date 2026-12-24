@@ -31,10 +31,10 @@ export const AuthLayout: React.FC<{
         <Image
           src={Logo}
           alt="Logo"
-          className="w-[165px]  pt-6.5"
+          className="w-[165px] lg:pl-12.5  pt-6.5"
           loading="eager"
         />
-        <div className="flex">
+        <div className="flex lg:max-w-[90%] mx-auto">
           <div className="w-[50vw]  overflow-hidden max-2lg:hidden block pt-20.5 pb-4">
             <div className="max-w-[357px] flex flex-col gap-1">
               <h1 className={`${authHeroTitle}  -mb-9`}>
@@ -95,7 +95,7 @@ export const AuthLayout: React.FC<{
           </div>
           <div className={authForm}>
             <motion.div
-              className="overflow-auto h-9/10 "
+              className="overflow-y-auto overflow-x-hidden h-9/10 "
               initial={shouldReduceMotion ? false : { opacity: 0, x: 24 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{
