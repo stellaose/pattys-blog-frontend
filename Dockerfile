@@ -32,8 +32,13 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
 ARG NEXT_PUBLIC_TOKEN
+# ~ NEXT_PUBLIC_ values are written into the code at build time, so they must be set here
+ARG NEXT_PUBLIC_BASE_URL
+ARG NEXT_PUBLIC_GOOGLE_CLIENT_ID
 
 ENV NEXT_PUBLIC_TOKEN=$NEXT_PUBLIC_TOKEN
+ENV NEXT_PUBLIC_BASE_URL=$NEXT_PUBLIC_BASE_URL
+ENV NEXT_PUBLIC_GOOGLE_CLIENT_ID=$NEXT_PUBLIC_GOOGLE_CLIENT_ID
   
 # - Set to production before building 
 #  ~ Set environment variables in an .env file for sensitive data (recommended) or use the keyword ARGS (arguments) in Dockerfile 
